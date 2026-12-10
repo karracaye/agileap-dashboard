@@ -166,11 +166,6 @@ export default function TemplateHeaderListPage() {
     });
   }, [indexedTemplates, typeFilter, moduleFilter, search, sortKey, sortDir]);
 
-  const excelCount = templates.filter((t) => t.templateType === "excel").length;
-  const jsonCount = templates.filter((t) => t.templateType === "json").length;
-  const csvCount = templates.filter((t) => t.templateType === "csv").length;
-  const xmlCount = templates.filter((t) => t.templateType === "xml").length;
-
   const handleToggleActive = (id: string) => {
     const next = templates.map((t) => (t.id === id ? { ...t, active: !t.active } : t));
     setTemplates(next);
@@ -281,61 +276,35 @@ export default function TemplateHeaderListPage() {
             {/* Integrated Filter + Columns + Search Bar */}
             <div className={styles.cardToolbar}>
               <div className={styles.toolbarLeft}>
-                <button
-                  type="button"
-                  className={`${styles.pillBtn} ${typeFilter === "all" ? styles.pillBtnActive : ""}`}
-                  onClick={() => setTypeFilter("all")}
+                <select
+                  className={styles.selectFilter}
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value as "all" | TemplateFileType)}
+                  aria-label="Filter by template type"
                 >
-                  All ({templates.length})
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.pillBtn} ${typeFilter === "excel" ? styles.pillBtnActive : ""}`}
-                  onClick={() => setTypeFilter("excel")}
-                >
-                  Excel ({excelCount})
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.pillBtn} ${typeFilter === "json" ? styles.pillBtnActive : ""}`}
-                  onClick={() => setTypeFilter("json")}
-                >
-                  JSON ({jsonCount})
-                </button>
-                {csvCount > 0 && (
-                  <button
-                    type="button"
-                    className={`${styles.pillBtn} ${typeFilter === "csv" ? styles.pillBtnActive : ""}`}
-                    onClick={() => setTypeFilter("csv")}
-                  >
-                    CSV ({csvCount})
-                  </button>
-                )}
-                {xmlCount > 0 && (
-                  <button
-                    type="button"
-                    className={`${styles.pillBtn} ${typeFilter === "xml" ? styles.pillBtnActive : ""}`}
-                    onClick={() => setTypeFilter("xml")}
-                  >
-                    XML ({xmlCount})
-                  </button>
-                )}
-              </div>
+                  <option value="all">Template Type: All</option>
+                  <option value="excel">excel</option>
+                  <option value="json">json</option>
+                  <option value="csv">csv</option>
+                  <option value="xml">xml</option>
+                </select>
 
-              <div className={styles.toolbarRight}>
                 <select
                   className={styles.selectFilter}
                   value={moduleFilter}
                   onChange={(e) => setModuleFilter(e.target.value)}
                   aria-label="Filter by module"
                 >
-                  <option value="all">All Modules</option>
+                  <option value="all">Module: All</option>
                   {TEMPLATE_MODULES.map((m) => (
                     <option key={m.value} value={m.value}>
                       {m.label}
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className={styles.toolbarRight}>
 
                 <div className={styles.pickerWrap}>
                   <button

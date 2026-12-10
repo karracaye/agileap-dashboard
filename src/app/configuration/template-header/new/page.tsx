@@ -14,6 +14,7 @@ import {
   TemplateHeaderConfig,
   TemplateModule,
   getDefaultFieldsForModule,
+  getModuleDocLabel,
   loadTemplates,
   saveTemplates,
 } from "@/lib/templateHeaderData";
@@ -70,10 +71,9 @@ function AddTemplatePageInner() {
   const [infoOpen, setInfoOpen] = useState(true);
   const [fieldsOpen, setFieldsOpen] = useState(true);
 
-  // Validation, SFTP path check, Test modal, Toast
+  // Validation, Test modal, Toast
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [touchedSubmit, setTouchedSubmit] = useState(false);
-  const [sftpCheck, setSftpCheck] = useState<"idle" | "ok" | "warn">("idle");
   const [testModalOpen, setTestModalOpen] = useState(false);
   const [toast, setToast] = useState<{
     type: "error" | "success";
@@ -107,7 +107,9 @@ function AddTemplatePageInner() {
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 5000);
-    return () => clearTimeout(timer);
+    const docNoLabel = getModuleDocLabel(moduleVal);
+
+  return () => clearTimeout(timer);
   }, [toast]);
 
   const validateAll = (): ValidationErrors => {
@@ -183,14 +185,6 @@ function AddTemplatePageInner() {
     return Array.from(map.entries());
   }, [visibleFields]);
 
-  const handleVerifySftp = () => {
-    const ok =
-      sftpInputPath.trim().startsWith("/") &&
-      sftpOutputPath.trim().startsWith("/") &&
-      sftpInputPath.trim().toLowerCase() !== sftpOutputPath.trim().toLowerCase();
-    setSftpCheck(ok ? "ok" : "warn");
-  };
-
   const handleSave = () => {
     setTouchedSubmit(true);
     const nextErrors = validateAll();
@@ -261,6 +255,8 @@ function AddTemplatePageInner() {
     }, 850);
   };
 
+  const docNoLabel = getModuleDocLabel(moduleVal);
+
   return (
     <div className={styles.appShell}>
       <Sidebar />
@@ -283,7 +279,7 @@ function AddTemplatePageInner() {
             </span>
           </div>
 
-          {/* Sticky Top Action Bar */}
+          {/* Top Action Bar */}
           <div className={styles.pageHeaderBar}>
             <div className={styles.headerLeft}>
               <div className={styles.titleRow}>
@@ -292,55 +288,37 @@ function AddTemplatePageInner() {
                 </h1>
                 {isDefault && (
                   <span className={styles.defaultPill}>
-                    <Icon icon="lucide:star" width={11} height={11} />
-                    Default for {moduleVal}
+                    Default · {moduleVal}
                   </span>
                 )}
               </div>
-              <p className={styles.pageSub}>
-                Configure template identity, SFTP routing, notifications, and supplier column mappings
-              </p>
             </div>
 
             <div className={styles.actionBar}>
-              <Link href="/configuration/template-header" className={styles.btnSecondary}>
-                <Icon icon="lucide:arrow-left" width={15} />
-                Back
-              </Link>
+              <button type="button" className={styles.btnPrimary} onClick={handleSave}>
+                Save
+              </button>
               <button
                 type="button"
                 className={styles.btnTest}
                 onClick={() => setTestModalOpen(true)}
               >
-                <Icon icon="lucide:flask-conical" width={15} />
                 Test
               </button>
-              <button type="button" className={styles.btnPrimary} onClick={handleSave}>
-                <Icon icon="lucide:check" width={16} />
-                Save
-              </button>
+              <Link href="/configuration/template-header" className={styles.btnSecondary}>
+                Back
+              </Link>
             </div>
           </div>
 
           {/* =========================================================
-              UPPER PART (REDESIGNED): TEMPLATE INFORMATION
+              UPPER PART (OPTIMIZED): TEMPLATE INFORMATION
              ========================================================= */}
           <section className={styles.infoCard}>
             <div className={styles.cardHeader} onClick={() => setInfoOpen((o) => !o)}>
-              <div className={styles.cardHeaderLeft}>
-                <div className={styles.sectionIconBox}>
-                  <Icon icon="lucide:file-sliders" width={18} height={18} />
-                </div>
-                <div>
-                  <h2 className={styles.sectionTitle}>Template Information</h2>
-                  <p className={styles.sectionSub}>
-                    Module, file format, SFTP directories, and notifications
-                  </p>
-                </div>
-              </div>
-
+              <h2 className={styles.sectionTitle}>Template Information</h2>
               <Icon
-                icon="lucide:chevron-down"
+                icon="lucide:chevron-up"
                 width={18}
                 className={`${styles.collapseChevron} ${
                   !infoOpen ? styles.collapseChevronClosed : ""
@@ -350,57 +328,13 @@ function AddTemplatePageInner() {
 
             {infoOpen && (
               <div className={styles.infoBody}>
-                {/* ZONE 1: Status Strip (Activation & Is Default) */}
-                <div className={styles.statusStrip}>
-                  <div className={`${styles.statusTile} ${active ? styles.statusTileOn : ""}`}>
-                    <div className={styles.statusTileText}>
-                      <span className={styles.statusTileTitle}>Activation</span>
-                      <span className={styles.statusTileDesc}>
-                        Enable this template for scheduled SFTP &amp; manual file imports
-                      </span>
-                    </div>
-                    <label className={styles.switch}>
-                      <input
-                        type="checkbox"
-                        checked={active}
-                        onChange={(e) => setActive(e.target.checked)}
-                        aria-label="Activation"
-                      />
-                      <span className={styles.slider} />
+                {/* Row 1: Module & Template Name */}
+                <div className={styles.formGrid2}>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="tpl-module">
+                      Module<span className={styles.reqStar}>*</span>
                     </label>
-                  </div>
-
-                  <div className={`${styles.statusTile} ${isDefault ? styles.statusTileOn : ""}`}>
-                    <div className={styles.statusTileText}>
-                      <span className={styles.statusTileTitle}>Is Default</span>
-                      <span className={styles.statusTileDesc}>
-                        Use automatically as the default template for {moduleVal}
-                      </span>
-                    </div>
-                    <label className={styles.switch}>
-                      <input
-                        type="checkbox"
-                        checked={isDefault}
-                        onChange={(e) => setIsDefault(e.target.checked)}
-                        aria-label="Is Default"
-                      />
-                      <span className={styles.slider} />
-                    </label>
-                  </div>
-                </div>
-
-                {/* ZONE 2: Core Identity & Template Format */}
-                <div className={styles.subZone}>
-                  <div className={styles.subZoneHeading}>
-                    <Icon icon="lucide:tag" width={13} />
-                    General Details &amp; File Format
-                  </div>
-
-                  <div className={styles.identityGrid}>
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="tpl-module">
-                        Module<span className={styles.reqStar}>*</span>
-                      </label>
+                    <div className={styles.selectWrap}>
                       <select
                         id="tpl-module"
                         className={`${styles.fieldSelect} ${errors.module ? styles.inputError : ""}`}
@@ -408,13 +342,11 @@ function AddTemplatePageInner() {
                         onChange={(e) => handleModuleChange(e.target.value as TemplateModule)}
                       >
                         <optgroup label="Accounts Payable">
-                          {TEMPLATE_MODULES.filter((m) => m.group === "Accounts Payable").map(
-                            (m) => (
-                              <option key={m.value} value={m.value}>
-                                {m.label}
-                              </option>
-                            )
-                          )}
+                          {TEMPLATE_MODULES.filter((m) => m.group === "Accounts Payable").map((m) => (
+                            <option key={m.value} value={m.value}>
+                              {m.label}
+                            </option>
+                          ))}
                         </optgroup>
                         <optgroup label="Accounts Receivable">
                           {TEMPLATE_MODULES.filter((m) => m.group === "Accounts Receivable").map(
@@ -426,211 +358,232 @@ function AddTemplatePageInner() {
                           )}
                         </optgroup>
                       </select>
-                    </div>
-
-                    <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="tpl-name">
-                        Template Name<span className={styles.reqStar}>*</span>
-                      </label>
-                      <input
-                        id="tpl-name"
-                        type="text"
-                        className={`${styles.fieldInput} ${
-                          errors.templateName ? styles.inputError : ""
-                        }`}
-                        placeholder="Enter template name"
-                        value={templateName}
-                        onChange={(e) => setTemplateName(e.target.value)}
-                      />
-                      {errors.templateName && (
-                        <span className={styles.errorText}>
-                          <Icon icon="lucide:alert-circle" width={13} />
-                          {errors.templateName}
-                        </span>
-                      )}
+                      <span className={styles.selectChevron} aria-hidden="true">
+                        <Icon icon="lucide:chevron-down" width={15} />
+                      </span>
                     </div>
                   </div>
 
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor="tpl-desc">
-                      Description<span className={styles.reqStar}>*</span>
+                    <label className={styles.fieldLabel} htmlFor="tpl-name">
+                      Template Name<span className={styles.reqStar}>*</span>
                     </label>
                     <input
-                      id="tpl-desc"
+                      id="tpl-name"
                       type="text"
                       className={`${styles.fieldInput} ${
-                        errors.description ? styles.inputError : ""
+                        errors.templateName ? styles.inputError : ""
                       }`}
-                      placeholder="Enter a description"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Enter template name"
+                      value={templateName}
+                      onChange={(e) => setTemplateName(e.target.value)}
                     />
-                    {errors.description && (
+                    {errors.templateName && (
                       <span className={styles.errorText}>
                         <Icon icon="lucide:alert-circle" width={13} />
-                        {errors.description}
+                        {errors.templateName}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Row 2: Template Type (Dropdown) & Email for Notification */}
+                <div className={styles.formGrid2}>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="tpl-type">
+                      Template Type<span className={styles.reqStar}>*</span>
+                    </label>
+                    <div className={styles.selectWrap}>
+                      <select
+                        id="tpl-type"
+                        className={styles.fieldSelect}
+                        value={templateType}
+                        onChange={(e) => setTemplateType(e.target.value as TemplateFileType)}
+                      >
+                        {TEMPLATE_TYPES.map((t) => (
+                          <option key={t.value} value={t.value}>
+                            {t.value}
+                          </option>
+                        ))}
+                      </select>
+                      <span className={styles.selectChevron} aria-hidden="true">
+                        <Icon icon="lucide:chevron-down" width={15} />
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="tpl-email">
+                      Email for Notification<span className={styles.reqStar}>*</span>
+                    </label>
+                    <input
+                      id="tpl-email"
+                      type="text"
+                      className={`${styles.fieldInput} ${
+                        errors.notificationEmail ? styles.inputError : ""
+                      }`}
+                      placeholder="Enter a valid email address"
+                      value={notificationEmail}
+                      onChange={(e) => setNotificationEmail(e.target.value)}
+                    />
+                    {errors.notificationEmail && (
+                      <span className={styles.errorText}>
+                        <Icon icon="lucide:alert-circle" width={13} />
+                        {errors.notificationEmail}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Row 3: Description (Full Width) */}
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor="tpl-desc">
+                    Description<span className={styles.reqStar}>*</span>
+                  </label>
+                  <input
+                    id="tpl-desc"
+                    type="text"
+                    className={`${styles.fieldInput} ${
+                      errors.description ? styles.inputError : ""
+                    }`}
+                    placeholder="Enter a description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                  {errors.description && (
+                    <span className={styles.errorText}>
+                      <Icon icon="lucide:alert-circle" width={13} />
+                      {errors.description}
+                    </span>
+                  )}
+                </div>
+
+                {/* Row 4: SFTP Input & Output Paths (Aligned Side-by-Side) */}
+                <div className={styles.formGrid2}>
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="tpl-sftp-in">
+                      SFTP Input Path<span className={styles.reqStar}>*</span>
+                    </label>
+                    <input
+                      id="tpl-sftp-in"
+                      type="text"
+                      className={`${styles.fieldInput} ${
+                        errors.sftpInputPath ? styles.inputError : ""
+                      }`}
+                      placeholder="/sftp/inbound/folder"
+                      value={sftpInputPath}
+                      onChange={(e) => setSftpInputPath(e.target.value)}
+                    />
+                    {errors.sftpInputPath && (
+                      <span className={styles.errorText}>
+                        <Icon icon="lucide:alert-circle" width={13} />
+                        {errors.sftpInputPath}
                       </span>
                     )}
                   </div>
 
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>
-                      Template Type<span className={styles.reqStar}>*</span>
+                    <label className={styles.fieldLabel} htmlFor="tpl-sftp-out">
+                      SFTP Output Path<span className={styles.reqStar}>*</span>
                     </label>
-                    <div className={styles.typeGrid}>
-                      {TEMPLATE_TYPES.map((t) => {
-                        const selected = templateType === t.value;
-                        return (
-                          <button
-                            key={t.value}
-                            type="button"
-                            className={`${styles.typeCard} ${
-                              selected ? styles.typeCardSelected : ""
-                            }`}
-                            onClick={() => setTemplateType(t.value)}
-                          >
-                            <span className={styles.typeIconWrap}>
-                              <Icon icon={t.icon} width={17} />
-                            </span>
-                            <span className={styles.typeText}>
-                              <span className={styles.typeLabel}>{t.label}</span>
-                              <span className={styles.typeExt}>{t.ext}</span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <input
+                      id="tpl-sftp-out"
+                      type="text"
+                      className={`${styles.fieldInput} ${
+                        errors.sftpOutputPath ? styles.inputError : ""
+                      }`}
+                      placeholder="/sftp/processed/folder"
+                      value={sftpOutputPath}
+                      onChange={(e) => setSftpOutputPath(e.target.value)}
+                    />
+                    {errors.sftpOutputPath && (
+                      <span className={styles.errorText}>
+                        <Icon icon="lucide:alert-circle" width={13} />
+                        {errors.sftpOutputPath}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                {/* ZONE 3: SFTP Routing & Email Notifications */}
-                <div className={`${styles.subZone} ${styles.subZoneDivider}`}>
-                  <div className={styles.subZoneLabelRow}>
-                    <div className={styles.subZoneHeading}>
-                      <Icon icon="lucide:folder-sync" width={13} />
-                      SFTP Routing &amp; Notification
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      {sftpCheck === "ok" && (
-                        <span className={styles.sftpCheckOk}>
-                          <Icon icon="lucide:shield-check" width={14} />
-                          Paths valid &amp; distinct
-                        </span>
-                      )}
-                      {sftpCheck === "warn" && (
-                        <span className={styles.sftpCheckWarn}>
-                          <Icon icon="lucide:alert-triangle" width={14} />
-                          Paths must start with / and differ
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        className={styles.btnInlineGhost}
-                        onClick={handleVerifySftp}
-                      >
-                        <Icon icon="lucide:check-circle-2" width={13} />
-                        Verify Paths
-                      </button>
-                    </div>
+                {/* Row 5: Minimalist 2-Column Settings (Status | Import Behavior) */}
+                <div className={styles.minSettingsGrid}>
+                  <div className={styles.minSettingsCol}>
+                    <div className={styles.minColHeading}>Status</div>
+
+                    <label className={styles.minToggleRow}>
+                      <span className={styles.minToggleLabel}>Activation</span>
+                      <span className={styles.miniSwitch}>
+                        <input
+                          type="checkbox"
+                          checked={active}
+                          onChange={(e) => setActive(e.target.checked)}
+                          aria-label="Activation"
+                        />
+                        <span className={styles.miniSlider} />
+                      </span>
+                    </label>
+
+                    <label className={styles.minToggleRow}>
+                      <span className={styles.minToggleLabel}>Is Default</span>
+                      <span className={styles.miniSwitch}>
+                        <input
+                          type="checkbox"
+                          checked={isDefault}
+                          onChange={(e) => setIsDefault(e.target.checked)}
+                          aria-label="Is Default"
+                        />
+                        <span className={styles.miniSlider} />
+                      </span>
+                    </label>
                   </div>
 
-                  <div className={styles.sftpPanel}>
-                    <div className={styles.sftpFlowGrid}>
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor="tpl-sftp-in">
-                          SFTP Input Path<span className={styles.reqStar}>*</span>
-                        </label>
-                        <div className={styles.iconInputWrap}>
-                          <Icon
-                            icon="lucide:folder-input"
-                            width={15}
-                            className={styles.iconPrefix}
-                          />
-                          <input
-                            id="tpl-sftp-in"
-                            type="text"
-                            className={`${styles.fieldInput} ${styles.inputWithPrefix} ${
-                              styles.monoInput
-                            } ${errors.sftpInputPath ? styles.inputError : ""}`}
-                            placeholder="/sftp/inbound/folder"
-                            value={sftpInputPath}
-                            onChange={(e) => {
-                              setSftpInputPath(e.target.value);
-                              setSftpCheck("idle");
-                            }}
-                          />
-                        </div>
-                        {errors.sftpInputPath && (
-                          <span className={styles.errorText}>
-                            <Icon icon="lucide:alert-circle" width={12} />
-                            {errors.sftpInputPath}
-                          </span>
-                        )}
-                      </div>
+                  <div className={styles.minSettingsCol}>
+                    <div className={styles.minColHeading}>Import Behavior</div>
 
-                      <div className={styles.sftpArrowCol} aria-hidden="true">
-                        <span className={styles.sftpArrowCircle}>
-                          <Icon icon="lucide:arrow-right" width={14} />
-                        </span>
-                      </div>
+                    <label className={styles.minToggleRow}>
+                      <span className={styles.minToggleLabel}>
+                        Use Trans. No. as {docNoLabel}
+                      </span>
+                      <span className={styles.miniSwitch}>
+                        <input
+                          type="checkbox"
+                          checked={useTransNoAsDocNo}
+                          onChange={(e) => setUseTransNoAsDocNo(e.target.checked)}
+                          aria-label={`Use Trans. No. as ${docNoLabel}`}
+                        />
+                        <span className={styles.miniSlider} />
+                      </span>
+                    </label>
 
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor="tpl-sftp-out">
-                          SFTP Output Path<span className={styles.reqStar}>*</span>
-                        </label>
-                        <div className={styles.iconInputWrap}>
-                          <Icon
-                            icon="lucide:folder-output"
-                            width={15}
-                            className={styles.iconPrefix}
-                          />
-                          <input
-                            id="tpl-sftp-out"
-                            type="text"
-                            className={`${styles.fieldInput} ${styles.inputWithPrefix} ${
-                              styles.monoInput
-                            } ${errors.sftpOutputPath ? styles.inputError : ""}`}
-                            placeholder="/sftp/processed/folder"
-                            value={sftpOutputPath}
-                            onChange={(e) => {
-                              setSftpOutputPath(e.target.value);
-                              setSftpCheck("idle");
-                            }}
-                          />
-                        </div>
-                        {errors.sftpOutputPath && (
-                          <span className={styles.errorText}>
-                            <Icon icon="lucide:alert-circle" width={12} />
-                            {errors.sftpOutputPath}
-                          </span>
-                        )}
-                      </div>
+                    <label className={styles.minToggleRow}>
+                      <span className={styles.minToggleLabel}>
+                        Update Transaction by Trans. No.
+                      </span>
+                      <span className={styles.miniSwitch}>
+                        <input
+                          type="checkbox"
+                          checked={updateTransactionByTransNo}
+                          onChange={(e) => setUpdateTransactionByTransNo(e.target.checked)}
+                          aria-label="Update Transaction by Trans. No."
+                        />
+                        <span className={styles.miniSlider} />
+                      </span>
+                    </label>
 
-                      <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor="tpl-email">
-                          Email for Notification<span className={styles.reqStar}>*</span>
-                        </label>
-                        <div className={styles.iconInputWrap}>
-                          <Icon icon="lucide:mail" width={15} className={styles.iconPrefix} />
-                          <input
-                            id="tpl-email"
-                            type="text"
-                            className={`${styles.fieldInput} ${styles.inputWithPrefix} ${
-                              errors.notificationEmail ? styles.inputError : ""
-                            }`}
-                            placeholder="Enter a valid email address"
-                            value={notificationEmail}
-                            onChange={(e) => setNotificationEmail(e.target.value)}
-                          />
-                        </div>
-                        {errors.notificationEmail && (
-                          <span className={styles.errorText}>
-                            <Icon icon="lucide:alert-circle" width={12} />
-                            {errors.notificationEmail}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                    <label className={styles.minToggleRow}>
+                      <span className={styles.minToggleLabel}>
+                        Ignore columns not in template
+                      </span>
+                      <span className={styles.miniSwitch}>
+                        <input
+                          type="checkbox"
+                          checked={ignoreColumnsNotInTemplate}
+                          onChange={(e) => setIgnoreColumnsNotInTemplate(e.target.checked)}
+                          aria-label="Ignore columns not in template"
+                        />
+                        <span className={styles.miniSlider} />
+                      </span>
+                    </label>
                   </div>
                 </div>
               </div>
@@ -720,7 +673,9 @@ function AddTemplatePageInner() {
                             const hasHighlightInput =
                               row.controlType === "input" && row.defaultValue.trim().length > 0;
 
-                            return (
+                            const docNoLabel = getModuleDocLabel(moduleVal);
+
+  return (
                               <tr key={row.id} className={styles.fieldRow}>
                                 {/* 1. Column Name */}
                                 <td>
