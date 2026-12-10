@@ -83,7 +83,9 @@ function NavIcon({ icon, size = 18 }: { icon: string; size?: number }) {
 export default function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [expanded, setExpanded] = useState<string[]>(["payable"]);
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    pathname.startsWith("/configuration") ? ["general"] : ["payable"]
+  );
 
   const toggleGroup = (id: string) => {
     setExpanded((current) =>
@@ -117,7 +119,9 @@ export default function Sidebar() {
       <nav className={styles.nav}>
         {NAV_GROUPS.map((group) => {
           const isExpanded = expanded.includes(group.id);
-          const isActiveGroup = group.children.some((child) => child.href === pathname);
+          const isActiveGroup = group.children.some((child) =>
+            child.href === "/" ? pathname === "/" : child.href !== "#" && pathname.startsWith(child.href)
+          );
 
           return (
             <div key={group.id} className={styles.navGroup}>
@@ -147,7 +151,10 @@ export default function Sidebar() {
               {isExpanded && !collapsed && (
                 <div className={styles.subNav}>
                   {group.children.map((child) => {
-                    const isActive = pathname === child.href;
+                    const isActive =
+                      child.href === "/"
+                        ? pathname === "/"
+                        : child.href !== "#" && pathname.startsWith(child.href);
                     return (
                       <Link
                         key={child.id}

@@ -129,7 +129,9 @@ export default function ConfigurationPage() {
                 <div className={styles.list}>
                   <div className={styles.cardBtn}>Items Custom Fields</div>
                   <div className={styles.cardBtn}>Menu Management</div>
-                  <div className={styles.cardBtn}>Template Header Configuration</div>
+                  <Link href="/configuration/template-header" className={styles.cardBtn}>
+                    Template Header Configuration
+                  </Link>
                   <div className={styles.cardBtn}>Financial Calendar</div>
                   <div className={styles.cardBtn}>Posting Period</div>
                 </div>
