@@ -531,7 +531,7 @@ function AddTemplatePageInner() {
                     </label>
 
                     <label className={styles.minToggleRow}>
-                      <span className={styles.minToggleLabel}>Is Default</span>
+                      <span className={styles.minToggleLabel}>Default</span>
                       <span className={styles.toggleControl}>
                         <span
                           className={isDefault ? styles.toggleStateOn : styles.toggleStateOff}
@@ -543,7 +543,7 @@ function AddTemplatePageInner() {
                             type="checkbox"
                             checked={isDefault}
                             onChange={(e) => setIsDefault(e.target.checked)}
-                            aria-label="Is Default"
+                            aria-label="Default"
                           />
                           <span className={styles.miniSlider} />
                         </span>
