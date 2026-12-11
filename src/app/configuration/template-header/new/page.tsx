@@ -512,27 +512,41 @@ function AddTemplatePageInner() {
 
                     <label className={styles.minToggleRow}>
                       <span className={styles.minToggleLabel}>Activation</span>
-                      <span className={styles.miniSwitch}>
-                        <input
-                          type="checkbox"
-                          checked={active}
-                          onChange={(e) => setActive(e.target.checked)}
-                          aria-label="Activation"
-                        />
-                        <span className={styles.miniSlider} />
+                      <span className={styles.toggleControl}>
+                        <span
+                          className={active ? styles.toggleStateOn : styles.toggleStateOff}
+                        >
+                          {active ? "On" : "Off"}
+                        </span>
+                        <span className={styles.miniSwitch}>
+                          <input
+                            type="checkbox"
+                            checked={active}
+                            onChange={(e) => setActive(e.target.checked)}
+                            aria-label="Activation"
+                          />
+                          <span className={styles.miniSlider} />
+                        </span>
                       </span>
                     </label>
 
                     <label className={styles.minToggleRow}>
                       <span className={styles.minToggleLabel}>Is Default</span>
-                      <span className={styles.miniSwitch}>
-                        <input
-                          type="checkbox"
-                          checked={isDefault}
-                          onChange={(e) => setIsDefault(e.target.checked)}
-                          aria-label="Is Default"
-                        />
-                        <span className={styles.miniSlider} />
+                      <span className={styles.toggleControl}>
+                        <span
+                          className={isDefault ? styles.toggleStateOn : styles.toggleStateOff}
+                        >
+                          {isDefault ? "On" : "Off"}
+                        </span>
+                        <span className={styles.miniSwitch}>
+                          <input
+                            type="checkbox"
+                            checked={isDefault}
+                            onChange={(e) => setIsDefault(e.target.checked)}
+                            aria-label="Is Default"
+                          />
+                          <span className={styles.miniSlider} />
+                        </span>
                       </span>
                     </label>
                   </div>
@@ -544,14 +558,23 @@ function AddTemplatePageInner() {
                       <span className={styles.minToggleLabel}>
                         Use Trans. No. as {docNoLabel}
                       </span>
-                      <span className={styles.miniSwitch}>
-                        <input
-                          type="checkbox"
-                          checked={useTransNoAsDocNo}
-                          onChange={(e) => setUseTransNoAsDocNo(e.target.checked)}
-                          aria-label={`Use Trans. No. as ${docNoLabel}`}
-                        />
-                        <span className={styles.miniSlider} />
+                      <span className={styles.toggleControl}>
+                        <span
+                          className={
+                            useTransNoAsDocNo ? styles.toggleStateOn : styles.toggleStateOff
+                          }
+                        >
+                          {useTransNoAsDocNo ? "On" : "Off"}
+                        </span>
+                        <span className={styles.miniSwitch}>
+                          <input
+                            type="checkbox"
+                            checked={useTransNoAsDocNo}
+                            onChange={(e) => setUseTransNoAsDocNo(e.target.checked)}
+                            aria-label={`Use Trans. No. as ${docNoLabel}`}
+                          />
+                          <span className={styles.miniSlider} />
+                        </span>
                       </span>
                     </label>
 
@@ -559,14 +582,25 @@ function AddTemplatePageInner() {
                       <span className={styles.minToggleLabel}>
                         Update Transaction by Trans. No.
                       </span>
-                      <span className={styles.miniSwitch}>
-                        <input
-                          type="checkbox"
-                          checked={updateTransactionByTransNo}
-                          onChange={(e) => setUpdateTransactionByTransNo(e.target.checked)}
-                          aria-label="Update Transaction by Trans. No."
-                        />
-                        <span className={styles.miniSlider} />
+                      <span className={styles.toggleControl}>
+                        <span
+                          className={
+                            updateTransactionByTransNo
+                              ? styles.toggleStateOn
+                              : styles.toggleStateOff
+                          }
+                        >
+                          {updateTransactionByTransNo ? "On" : "Off"}
+                        </span>
+                        <span className={styles.miniSwitch}>
+                          <input
+                            type="checkbox"
+                            checked={updateTransactionByTransNo}
+                            onChange={(e) => setUpdateTransactionByTransNo(e.target.checked)}
+                            aria-label="Update Transaction by Trans. No."
+                          />
+                          <span className={styles.miniSlider} />
+                        </span>
                       </span>
                     </label>
 
@@ -574,14 +608,25 @@ function AddTemplatePageInner() {
                       <span className={styles.minToggleLabel}>
                         Ignore columns not in template
                       </span>
-                      <span className={styles.miniSwitch}>
-                        <input
-                          type="checkbox"
-                          checked={ignoreColumnsNotInTemplate}
-                          onChange={(e) => setIgnoreColumnsNotInTemplate(e.target.checked)}
-                          aria-label="Ignore columns not in template"
-                        />
-                        <span className={styles.miniSlider} />
+                      <span className={styles.toggleControl}>
+                        <span
+                          className={
+                            ignoreColumnsNotInTemplate
+                              ? styles.toggleStateOn
+                              : styles.toggleStateOff
+                          }
+                        >
+                          {ignoreColumnsNotInTemplate ? "On" : "Off"}
+                        </span>
+                        <span className={styles.miniSwitch}>
+                          <input
+                            type="checkbox"
+                            checked={ignoreColumnsNotInTemplate}
+                            onChange={(e) => setIgnoreColumnsNotInTemplate(e.target.checked)}
+                            aria-label="Ignore columns not in template"
+                          />
+                          <span className={styles.miniSlider} />
+                        </span>
                       </span>
                     </label>
                   </div>

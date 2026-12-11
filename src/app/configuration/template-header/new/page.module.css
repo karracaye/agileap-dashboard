@@ -1166,6 +1166,29 @@
   color: #0f172a;
 }
 
+.toggleControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toggleStateOn {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e8692a;
+  min-width: 22px;
+  text-align: right;
+}
+
+.toggleStateOff {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #94a3b8;
+  min-width: 22px;
+  text-align: right;
+}
+
 .miniSwitch {
   position: relative;
   display: inline-block;
